@@ -1,0 +1,5 @@
+﻿artifact,yes,no,uncertain,note
+text,56,31,2,n=89; single annotator; exploratory holdout
+calipers,11,78,0,n=89; single annotator; exploratory holdout
+Doppler,0,89,0,Manual labels
+other,0,89,0,Manual labels

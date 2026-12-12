@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BUSI Research Assistant</title><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><div class="brand"><div class="mark">B</div><div><div class="brandname">BUSI <span>RESEARCH</span></div><div class="sub">Breast Ultrasound AI Analysis · Research Prototype</div></div></div><div class="status"><a class="navlink" href="/research">研究儀表板 ↗</a><i id="statusDot"></i><span id="statusText">正在連線模型…</span></div></header>
+<main>
+  <section class="intro"><div class="eyebrow">AI-ASSISTED IMAGE EXPLORATION</div><h1>乳房超音波影像分析</h1><p>上傳 BUSI 格式影像，查看三分類模型預測與 Grad-CAM 注意力視覺化。</p></section>
+  <section class="workspace">
+    <div class="panel upload-panel"><div class="section-head"><div><span class="step">01</span><h2>影像輸入</h2></div><span class="tag">IMAGE INPUT</span></div>
+      <label class="drop" id="dropZone" for="fileInput"><div class="upload-icon">＋</div><strong>拖曳影像至此，或點擊選擇</strong><span>支援 PNG、JPG、JPEG、WEBP · 最大 12 MB</span><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <div id="selectedName" class="filename">尚未選擇影像</div>
+      <button id="analyzeBtn" class="primary" disabled>開始 AI 分析 <span>→</span></button>
+      <div id="error" class="error" role="alert"></div><div id="screeningNote" class="screening-note" hidden></div>
+      <div class="note"><b>研究使用提醒</b><br>請使用 BUSI 資料集或已獲授權的研究影像。上傳影像只在本機執行的 API 中處理，不會儲存成資料庫紀錄。</div>
+    </div>
+    <div class="panel result-panel"><div class="section-head"><div><span class="step">02</span><h2>分析結果</h2></div><span class="tag">MODEL OUTPUT</span></div>
+      <div id="empty" class="empty"><div class="scan">⌁</div><strong>等待影像分析</strong><span>選擇影像後，模型結果將顯示於此。</span></div>
+      <div id="results" hidden>
+        <div class="prediction"><div><span class="muted">模型預測類別</span><div id="predLabel" class="pred-label">—</div></div><div class="confidence"><strong id="confidence">—</strong><span>信心分數</span></div></div>
+        <div class="prob-title">三分類機率分布</div><div id="probBars" class="prob-bars"></div>
+        <div class="meta"><span>模型 <b>ResNet18</b></span><span>運算裝置 <b id="device">—</b></span></div>
+      </div>
+    </div>
+  </section>
+  <section id="visualSection" class="panel visual-panel" hidden><div class="section-head"><div><span class="step">03</span><h2>Grad-CAM 注意力視覺化</h2></div><span class="tag">MODEL EXPLAINABILITY</span></div><div class="visual-grid"><figure><img id="original" alt="輸入影像"><figcaption>輸入影像</figcaption></figure><figure><img id="overlay" alt="Grad-CAM 疊加視覺化"><figcaption>Grad-CAM 疊加圖</figcaption></figure><figure><img id="heatmap" alt="Grad-CAM 熱度圖"><figcaption>注意力熱度圖</figcaption></figure></div><p class="caption">紅／黃區域代表模型對本次預測類別較高的相對響應；不代表病灶分割結果，也不能視為模型因果解釋。</p></section>
+  <section id="maskSection" class="panel mask-panel" hidden>
+    <div class="section-head"><div><span class="step">04</span><h2>病灶遮罩比較</h2></div><span class="tag">LESION MASK ANALYSIS</span></div>
+    <div id="maskMetrics" class="mask-metrics"></div>
+    <p id="maskNote" class="caption"></p>
+  </section>
+  <section class="disclaimer"><span>!</span><p><b>重要聲明</b>　本系統為學術研究展示原型，模型以 BUSI 資料集訓練，尚未完成臨床驗證。輸出結果不構成醫療建議、診斷或治療依據，不可取代醫師判讀。</p></section>
+  <footer>BUSI Research Assistant <span>·</span> ResNet18 <span>·</span> Grad-CAM <span>·</span> Prototype v0.5</footer>
+</main><script src="/static/app.js"></script>
+</body></html>

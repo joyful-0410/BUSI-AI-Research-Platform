@@ -1,0 +1,6 @@
+﻿group,n,top20_dice_mean,lesion_attention_recall_mean,note
+correct,49,0.3372,0.7048,Exploratory holdout; non-empty lesion masks
+incorrect,10,0.1613,0.2147,Exploratory holdout; non-empty lesion masks
+Mann-Whitney_U_p_dice,,0.0153,,Unadjusted p-value
+Mann-Whitney_U_p_lesion_recall,,0.000163,,Unadjusted p-value
+Mann-Whitney_U_p_attention_mass,,0.1323,,Not statistically significant

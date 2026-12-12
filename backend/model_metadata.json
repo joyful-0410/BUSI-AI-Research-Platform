@@ -1,0 +1,17 @@
+{
+  "project": "BUSI Research & AI Analysis Platform",
+  "version": "0.5.0",
+  "model": "ResNet18",
+  "classes": [
+    "benign",
+    "malignant",
+    "normal"
+  ],
+  "input_size": [
+    224,
+    224
+  ],
+  "checkpoint": "backend/best_resnet18.pth",
+  "purpose": "Research prototype only; not for clinical use",
+  "dataset_included": false
+}

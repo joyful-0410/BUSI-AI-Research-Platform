@@ -1,0 +1,4 @@
+﻿,benign,malignant,normal
+benign,54,4,3
+malignant,9,18,0
+normal,2,2,12

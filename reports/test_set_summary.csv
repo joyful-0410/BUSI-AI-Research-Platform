@@ -1,0 +1,8 @@
+﻿metric,value,sample_size,note
+accuracy,0.8077,104,Independent test set
+macro_precision,0.7936,104,Macro average
+macro_recall,0.7673,104,Macro average
+macro_f1,0.7791,104,Macro average
+benign_recall,0.8852,61,54/61 correct
+malignant_recall,0.6667,27,18/27 correct
+normal_recall,0.7500,16,12/16 correct
