@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BUSI Research Dashboard v0.6</title>
+<title>BUSI Research Dashboard v0.7</title>
 <link rel="stylesheet" href="/static/style.css">
 <style>
 :root{--teal:#16877e;--ink:#20313b;--muted:#75838b;--line:#e3e9e8;--soft:#f2f8f7}
@@ -23,7 +23,7 @@ h1{font-size:34px;margin:12px 0}.lead{color:var(--muted)}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="mark">B</div><div><div class="brandname">BUSI <span>RESEARCH</span></div><div class="sub">Research Performance Dashboard · v0.6</div></div></div><div class="status"><a class="navlink" href="/">返回影像分析 ↗</a></div></header>
+<header class="top"><div class="brand"><div class="mark">B</div><div><div class="brandname">BUSI <span>RESEARCH</span></div><div class="sub">Research Performance Dashboard · v0.7</div></div></div><div class="status"><a class="navlink" href="/">返回影像分析 ↗</a></div></header>
 <main>
 <section class="hero"><div class="eyebrow">MODEL EVALUATION & RESEARCH</div><h1>模型研究儀表板</h1><p class="lead">研究數據由專案 reports 資料夾中的 CSV 動態讀取；本頁不會重新訓練模型或改寫原始統計。</p></section>
 <div class="banner"><b>資料來源狀態：</b> <span id="sourceStatus">正在讀取研究 CSV…</span><div class="small" id="sourceFiles"></div></div>
@@ -46,7 +46,7 @@ h1{font-size:34px;margin:12px 0}.lead{color:var(--muted)}
 <section class="panel"><h2>06｜文字標註遮蔽先導實驗</h2><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
 <div class="card"><span>OCR 候選影像</span><strong>7</strong><small>來自 89 張探索影像</small></div><div class="card"><span>預測類別改變</span><strong>0 / 7</strong><small>文字遮蔽前後</small></div><div class="card"><span>文字 vs 隨機遮蔽</span><strong>−0.45 pp</strong><small>平均真實類別機率差</small></div><div class="card"><span>子集準確率</span><strong>6 / 7</strong><small>遮蔽前後相同</small></div></div><p class="desc">候選影像僅 7 張，其中一張影像對平均值影響較大；只能說此先導樣本未觀察到預測類別翻轉，不能推論文字標註普遍不影響模型。</p></section>
 <section class="panel"><h2>研究限制與使用聲明</h2><p class="desc">測試集 n=104，沒有獨立外部資料集驗證；沒有可靠病人層級 ID，因此不可宣稱病人層級切分。偽影分析樣本為 89 張探索性保留影像，人工標註由單一標註者完成，未經第二位專家獨立確認。文字遮蔽實驗只有 7 張候選影像。模型與平台均未完成臨床驗證，不可用於診斷或臨床決策。</p></section>
-<footer class="small">BUSI Research Platform · ResNet18 · Grad-CAM · Prototype v0.6</footer>
+<footer class="small">BUSI Research Platform · ResNet18 · Grad-CAM · Prototype v0.7</footer>
 </main>
 <script>
 const pct=x=>(Number(x)*100).toFixed(2)+'%';
