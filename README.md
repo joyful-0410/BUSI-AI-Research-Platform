@@ -1,154 +1,266 @@
-# BUSI Research & AI Analysis Platform
+# BUSI Breast Ultrasound AI Research Platform
 
-**Version 0.6 · Research prototype**
+An AI-assisted research platform for three-class breast ultrasound image classification and model-attention visualization using the public BUSI dataset.
 
-A local web application for three-class BUSI breast-ultrasound image classification, Grad-CAM visualization, optional lesion-mask comparison, and presentation of the project's research findings.
+**Live Demo:** https://busi-ai-research-platform.onrender.com
 
-> **Research use only. Not a medical device.** Model outputs are not diagnoses and must not be used for clinical decisions.
+> **Research prototype only.** This project has not been clinically validated and must not be used for diagnosis, treatment decisions, or medical advice.
 
-## What is included
+## 1. Project Overview
 
-- `backend/`: FastAPI inference API, ResNet18 checkpoint, image screening, Grad-CAM and lesion-mask comparison.
-- `frontend/`: browser interface and research dashboard.
-- `research/`: project question, methods, results and limitations in a form suitable for a poster or technical interview.
-- `reports/`: compact, human-readable aggregate result tables. These are summary data, not per-image records.
-- `requirements.txt`: Python web/API dependencies. PyTorch and torchvision must be installed separately for the target CPU/CUDA environment.
+This project combines deep learning and web application development to build an interactive breast ultrasound image analysis platform.
 
-## Main functions
+Users can upload an ultrasound image and view:
+- Predicted class: benign, malignant, or normal.
+- Class probability distribution.
+- Grad-CAM attention heatmap.
+- Grad-CAM overlay on the original image.
 
-| Route | Function |
+**Research Topic:**
+
+*Effect of Annotation Artifacts on Deep Learning Classification Performance and Model Attention in Breast Ultrasound Images*
+
+## 2. Platform Screenshots
+
+### Image Classification Interface
+
+![Homepage](docs/homepage.png)
+
+### Prediction and Grad-CAM Visualization
+
+![Grad-CAM Result](docs/gradcam-result.png)
+
+### Research Dashboard
+
+![Research Dashboard](docs/research-dashboard.png)
+
+![Research Dashboard - Analysis](docs/research-dashboard%281%29.png)
+
+![Research Dashboard - Further Analysis](docs/research-dashboard%282%29.png)
+
+## 3. Features
+
+- Three-class breast ultrasound image classification.
+- Class probability visualization.
+- Grad-CAM heatmap generation.
+- Grad-CAM overlay visualization.
+- Lesion-mask and model-attention overlap analysis.
+- Research dashboard with model evaluation metrics.
+- Exploratory image artifact annotation analysis.
+
+## 4. Dataset
+
+The project uses the public Breast Ultrasound Images (BUSI) dataset.
+
+| Class | Images |
+|---|---:|
+| Benign | 437 |
+| Malignant | 210 |
+| Normal | 133 |
+| **Total** | **780** |
+
+Two exact-duplicate images across classes were excluded.
+
+### Dataset Split
+
+| Split | Images |
+|---|---:|
+| Training | 481 |
+| Validation | 104 |
+| Test | 104 |
+| Artifact-analysis holdout | 89 |
+| Excluded | 2 |
+
+The 89-image artifact-analysis holdout was reviewed by one annotator. These labels are exploratory and are not estimates of artifact prevalence in the full BUSI dataset.
+
+### Dataset Notes
+
+- BUSI lesion masks represent lesion regions, not text, caliper, Doppler, or other artifact regions.
+- Reliable patient-level identifiers were unavailable; patient-level independence cannot be guaranteed.
+- This project does not perform pixel-level artifact removal.
+- The original BUSI image dataset is not included in this repository.
+
+## 5. Model and Training
+
+| Setting | Value |
 |---|---|
-| `/` | Upload an image, view the three-class prediction and probability distribution, inspect Grad-CAM, and optionally compare attention with a matching BUSI lesion mask. |
-| `/research` | View the held-out test performance, training setup, exploratory Grad-CAM analysis, artifact-label summaries and text-occlusion pilot findings. |
-| `/api/health` | Check whether the model can be loaded and see the active compute device. |
-| `/api/research-summary` | Retrieve the compact research summary as JSON. |
+| Architecture | ImageNet-pretrained ResNet18 |
+| Framework | PyTorch |
+| Input size | 224 × 224 RGB |
+| Classes | Benign, Malignant, Normal |
+| Batch size | 16 |
+| Optimizer | AdamW |
+| Learning rate | 1 × 10⁻⁴ |
+| Weight decay | 1 × 10⁻⁴ |
+| Maximum epochs | 30 |
+| Checkpoint selection | Best validation Macro F1 |
+| Best epoch | 19 |
 
-## Run on Windows
+**Model checkpoint:** `backend/best_resnet18.pth`
 
-Open PowerShell in this project folder.
+## 6. Test-set Performance
 
-### 1. Create and activate a virtual environment
+Evaluation was performed once on a held-out test set of 104 images.
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 80.77% |
+| Macro Precision | 79.36% |
+| Macro Recall | 76.73% |
+| Macro F1 | 77.91% |
+
+### Class-level Recall
+
+| Class | Correct / Total | Recall |
+|---|---:|---:|
+| Benign | 54 / 61 | 88.52% |
+| Malignant | 18 / 27 | 66.67% |
+| Normal | 12 / 16 | 75.00% |
+
+The malignant class had the lowest recall. Some malignant images were predicted as benign, which is an important limitation.
+
+## 7. Grad-CAM and Lesion-mask Analysis
+
+The application presents three visualizations:
+
+1. Original ultrasound image.
+2. Grad-CAM heatmap overlaid on the original image.
+3. Standalone attention heatmap.
+
+Grad-CAM visualizes image regions associated with a model prediction. It is not a lesion segmentation result, proof of causal reasoning, or a clinical explanation.
+
+In the exploratory holdout analysis:
+- 89 images were reviewed.
+- 59 images had non-empty lesion masks suitable for attention-overlap analysis.
+- Top-20% Dice and lesion-attention recall differed between correct and incorrect predictions in this exploratory sample.
+
+These results require further validation and should be interpreted cautiously because of the small sample size and unadjusted analyses.
+
+## 8. Image Artifact Review
+
+A single annotator reviewed 89 exploratory holdout images.
+
+| Artifact Type | Present | Absent | Uncertain |
+|---|---:|---:|---:|
+| Text | 56 | 31 | 2 |
+| Calipers | 11 | 78 | 0 |
+| Doppler | 0 | 89 | 0 |
+| Other | 0 | 89 | 0 |
+
+A small, high-specificity OCR candidate subset was also explored.
+
+No predicted class changed in the seven-image subset after the tested text-region occlusion. This pilot is too small to establish that text annotations have no effect on model predictions.
+
+## 9. Technology Stack
+
+- Python
+- PyTorch
+- Torchvision
+- ResNet18
+- Grad-CAM
+- FastAPI
+- HTML, CSS, JavaScript
+- Git and GitHub
+- Render
+
+## 10. Project Structure
+
+```text
+BUSI_AI_Research_Platform_v0.7/
+├── backend/
+│   ├── app.py
+│   ├── best_resnet18.pth
+│   └── model_metadata.json
+├── frontend/
+│   ├── index.html
+│   ├── research.html
+│   ├── style.css
+│   └── app.js
+├── reports/
+│   ├── artifact_holdout_predictions_gradcam.csv
+│   ├── artifact_summary.csv
+│   ├── BUSI_dataset_split_manifest_v2.csv
+│   ├── gradcam_correctness_summary.csv
+│   ├── resnet18_test_classification_report.csv
+│   ├── resnet18_test_confusion_matrix.csv
+│   ├── resnet18_test_predictions.csv
+│   └── test_set_summary.csv
+├── docs/
+│   ├── homepage.png
+│   ├── gradcam-result.png
+│   ├── research-dashboard.png
+│   ├── research-dashboard(1).png
+│   └── research-dashboard(2).png
+├── research/
+├── requirements.txt
+├── run_windows.ps1
+├── setup_windows.ps1
+├── README.md
+└── CHANGELOG.md
+```
+
+## 11. Run Locally
+
+### Requirements
+
+- Python
+- Git
+- Compatible PyTorch and Torchvision installation
+
+### Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd BUSI_AI_Research_Platform_v0.7
+```
+
+### Create Virtual Environment
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 ```
 
-If PowerShell blocks activation, run this once in the current PowerShell session:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-### 2. Install PyTorch and torchvision
-
-Install a compatible pair for your computer from the official PyTorch installation selector. Choose CPU or the CUDA version that matches your NVIDIA driver. Then install the remaining packages:
+### Install Dependencies
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 3. Start the web application
+Install a compatible CPU build of PyTorch and Torchvision if needed:
 
 ```powershell
-python -m uvicorn backend.app:app --host 127.0.0.1 --port 8002
+pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Open:
-
-- http://127.0.0.1:8002/
-- http://127.0.0.1:8002/research
-- http://127.0.0.1:8002/docs
-
-If port 8002 is occupied, replace it with another port, such as 8003.
-
-## BUSI data and lesion masks
-
-The BUSI dataset is **not included** in this repository. Obtain it independently and follow its applicable terms of use. The application expects this layout for automatic mask lookup:
-
-```text
-data/
-└── BUSI/
-    ├── benign/
-    ├── malignant/
-    └── normal/
-```
-
-The default lookup path is the sibling folder `data/BUSI` one level above this project directory (matching the original local development layout). To use another location, set `BUSI_DATA_DIR` before starting the server:
+### Start the Application
 
 ```powershell
-$env:BUSI_DATA_DIR = "D:\path\to\BUSI"
-python -m uvicorn backend.app:app --host 127.0.0.1 --port 8002
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8005
 ```
 
-Only original image filenames with corresponding `*_mask*.png` files can be compared automatically. BUSI masks are **lesion masks**, not masks for text, calipers or other image artifacts.
+Open `http://127.0.0.1:8005` in your browser.
 
-## Model and reproducibility notes
+## 12. Research Limitations
 
-- Architecture: ImageNet-pretrained ResNet18, three output classes (`benign`, `malignant`, `normal`).
-- Input: resized to 224 × 224 and normalized with ImageNet mean and standard deviation.
-- Checkpoint: `backend/best_resnet18.pth`.
-- The research dashboard reads the aggregate CSV files in `reports/` through `/api/research-summary` at runtime. It does not retrain the network or recompute statistics from per-image raw observations.
-- Aggregate values are documented in `research/results.md` and `reports/`. The shipped CSVs are aggregate summary tables. The original per-image records are not required for the displayed aggregate dashboard, but this project does not claim to reproduce statistical tests from raw observations at runtime.
+- This is a research prototype trained and evaluated on BUSI; it has not undergone external clinical validation.
+- The test set contains 104 images and may not represent other hospitals, devices, or populations.
+- Patient-level data independence cannot be guaranteed because reliable patient-level identifiers were unavailable.
+- Artifact review was conducted by one annotator on 89 exploratory holdout images; there was no independent second-reader assessment.
+- BUSI lesion masks are not artifact masks.
+- Grad-CAM is an approximate attention visualization, not a causal explanation or segmentation output.
+- Top-20% overlap metrics depend on the selected threshold and lesion-mask characteristics.
+- The OCR occlusion pilot involved only seven candidate images and cannot support a general conclusion about text annotations.
+- The platform must not be used for clinical diagnosis or treatment decisions.
 
-## Important interpretation limits
+## 13. Future Work
 
-- The image screening is a heuristic check for obvious image characteristics. It is **not** a trained out-of-distribution detector and cannot prove an upload is a breast ultrasound image.
-- A prediction confidence is the model's softmax score, not a calibrated clinical probability.
-- Grad-CAM is an approximate visualization of model sensitivity, not a lesion segmentation map or causal explanation.
-- Top-20% Dice/recall depend on the chosen threshold and lesion-mask size.
-- The 89-image artifact review is an exploratory holdout, not a representative sample; one annotator performed the review.
-- The OCR masking pilot contains only seven candidate images.
-- No reliable patient-level identifiers were available; do not describe the split as patient-level.
-- No independent external dataset validation or clinical validation was performed.
+- External validation on an independent ultrasound dataset.
+- More robust evaluation using patient-level identifiers where available.
+- Independent review of artifact annotations.
+- Larger and better-controlled artifact intervention experiments.
+- Improved calibration and further analysis of malignant false-negative cases.
 
-## Suggested GitHub publication checklist
+## Disclaimer
 
-1. Confirm that you are allowed to redistribute the model checkpoint. If uncertain, publish the source code and provide instructions for obtaining the checkpoint separately.
-2. Do not upload BUSI source images or masks unless the dataset terms explicitly permit redistribution.
-3. Keep private/local datasets, virtual environments, caches and personal paths out of Git.
-4. Add your own project author, university/course details and a citation to the BUSI dataset source before public release.
-5. Select a repository license only after checking the rights for the code, model weights and any third-party assets. No license is added automatically in this project.
-
-## Project structure
-
-```text
-BUSI_AI_Research_Platform/
-├── backend/
-│   ├── app.py
-│   └── best_resnet18.pth
-├── frontend/
-│   ├── index.html
-│   ├── research.html
-│   ├── app.js
-│   └── style.css
-├── research/
-│   ├── research_questions.md
-│   ├── methodology.md
-│   ├── results.md
-│   └── limitations.md
-├── reports/
-│   ├── test_set_summary.csv
-│   ├── gradcam_correctness_summary.csv
-│   └── artifact_summary.csv
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-
-## v0.6 updates
-
-- The `/research` dashboard now fetches its displayed test metrics, Grad-CAM group summaries and artifact counts from `reports/*.csv` via the FastAPI endpoint.
-- Added `/api/research-data-status` to report whether the three required summary CSV files are present.
-- The dashboard displays a data-source status instead of implying that the values are recalculated from raw per-image observations.
-- AI prediction, Grad-CAM generation and optional lesion-mask comparison are retained from v0.5.
-
-### Required dashboard CSV files
-
-- `reports/test_set_summary.csv`
-- `reports/gradcam_correctness_summary.csv`
-- `reports/artifact_summary.csv`
-
-If one is missing, restore it from the original project reports folder. Do not replace missing raw observations with fabricated values.
+This project is for academic research, educational demonstration, and portfolio purposes only. It is not a medical device and must not be used to diagnose, screen, or guide treatment. Medical decisions must be made with qualified healthcare professionals.
